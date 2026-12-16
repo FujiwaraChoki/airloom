@@ -1,0 +1,20 @@
+{
+  "Connected": "متصل",
+  "Disconnected": "غير متصل",
+  "Low battery": "البطارية منخفضة",
+  "Bluetooth": "بلوتوث",
+  "Pair your AirPods in Bluetooth settings.": "قم بإقران AirPods في إعدادات البلوتوث.",
+  "No Bluetooth adapter found.": "لم يتم العثور على محول بلوتوث.",
+  "Bluetooth is off.": "البلوتوث متوقف.",
+  "Bluetooth is unavailable.": "البلوتوث غير متاح.",
+  "Connected · %1%": "متصل · %1%",
+  "Connect": "اتصال",
+  "Disconnect": "قطع الاتصال",
+  "Shortcuts": "الاختصارات",
+  "Preview a connection": "معاينة الاتصال",
+  "Preview each model": "معاينة كل طراز",
+  "Replay preview": "إعادة المعاينة",
+  "Bluetooth settings": "إعدادات البلوتوث",
+  "Close": "إغلاق",
+  "Could not open Bluetooth settings": "تعذر فتح إعدادات البلوتوث"
+}

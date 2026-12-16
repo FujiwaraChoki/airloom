@@ -1,0 +1,20 @@
+{
+  "Connected": "Forbundet",
+  "Disconnected": "Afbrudt",
+  "Low battery": "Lavt batteri",
+  "Bluetooth": "Bluetooth",
+  "Pair your AirPods in Bluetooth settings.": "Par dine AirPods i Bluetooth-indstillingerne.",
+  "No Bluetooth adapter found.": "Ingen Bluetooth-adapter fundet.",
+  "Bluetooth is off.": "Bluetooth er slået fra.",
+  "Bluetooth is unavailable.": "Bluetooth er ikke tilgængelig.",
+  "Connected · %1%": "Forbundet · %1%",
+  "Connect": "Forbind",
+  "Disconnect": "Afbryd",
+  "Shortcuts": "Genveje",
+  "Preview a connection": "Vis en forbindelse",
+  "Preview each model": "Vis hver model",
+  "Replay preview": "Vis igen",
+  "Bluetooth settings": "Bluetooth-indstillinger",
+  "Close": "Luk",
+  "Could not open Bluetooth settings": "Kunne ikke åbne Bluetooth-indstillingerne"
+}

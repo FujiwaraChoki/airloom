@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Airloom
+Comment=Manage AirPods and preview connection banners
+Comment[da]=Administrer AirPods, og se forbindelsesbannere
+Comment[de]=AirPods verwalten und Verbindungshinweise testen
+Comment[ar]=إدارة AirPods ومعاينة إشعارات الاتصال
+Keywords=AirPods;AirPods Max;AirPods Pro;Bluetooth;Headphones;
+Exec=airloom
+Icon=airloom
+Terminal=false
+Categories=Utility;
+StartupWMClass=airloom

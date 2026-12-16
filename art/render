@@ -1,0 +1,10 @@
+#!/bin/bash
+set -eu
+for model in pro max pods; do
+  blender -b -t 10 --factory-startup --python-exit-code 1 -P art/models.py -- "$model" "$@" >build/"$model".log
+  if [[ "$*" == *--sample* ]]; then
+    magick montage build/render/"$model"/*.png -background '#242432' -tile 6x -geometry 160x160 /tmp/"$model".png
+  else
+    magick montage build/render/"$model"/*.png -background none -tile 12x12 -geometry 128x128+0+0 -quality 94 src/frames/"$model".webp
+  fi
+done

@@ -1,0 +1,20 @@
+{
+  "Connected": "Verbunden",
+  "Disconnected": "Getrennt",
+  "Low battery": "Akku fast leer",
+  "Bluetooth": "Bluetooth",
+  "Pair your AirPods in Bluetooth settings.": "Kopple deine AirPods in den Bluetooth-Einstellungen.",
+  "No Bluetooth adapter found.": "Kein Bluetooth-Adapter gefunden.",
+  "Bluetooth is off.": "Bluetooth ist ausgeschaltet.",
+  "Bluetooth is unavailable.": "Bluetooth ist nicht verfügbar.",
+  "Connected · %1%": "Verbunden · %1%",
+  "Connect": "Verbinden",
+  "Disconnect": "Trennen",
+  "Shortcuts": "Tastenkürzel",
+  "Preview a connection": "Verbindungsvorschau",
+  "Preview each model": "Modellvorschau",
+  "Replay preview": "Vorschau wiederholen",
+  "Bluetooth settings": "Bluetooth-Einstellungen",
+  "Close": "Schließen",
+  "Could not open Bluetooth settings": "Bluetooth-Einstellungen können nicht geöffnet werden"
+}

@@ -1,0 +1,15 @@
+<RCC>
+    <qresource prefix="/">
+        <file>Banner.qml</file>
+        <file>Turntable.qml</file>
+        <file>frames/max.webp</file>
+        <file>frames/pro.webp</file>
+        <file>frames/pods.webp</file>
+        <file>i18n/de.json</file>
+        <file>i18n/ar.json</file>
+        <file alias="Main.qml">Main.qml</file>
+        <file alias="airloom.svg">../share/airloom.svg</file>
+        <file alias="i18n/en.json">i18n/en.json</file>
+        <file alias="i18n/da.json">i18n/da.json</file>
+    </qresource>
+</RCC>
