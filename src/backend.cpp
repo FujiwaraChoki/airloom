@@ -82,7 +82,9 @@ void Backend::refresh() {
             return;
         QDBusPendingReply<Objects> reply = *watch;
         if (reply.isError()) {
-            qInfo() << reply.error().message();
+            if (reply.error().type() != QDBusError::ServiceUnknown &&
+                reply.error().name() != "org.freedesktop.DBus.Error.NameHasNoOwner")
+                qWarning() << "BlueZ snapshot failed" << reply.error().message();
             return;
         }
         m_available = true;
@@ -122,11 +124,13 @@ void Backend::properties(const QString &interface, const QVariantMap &values, co
 void Backend::update(const QString &path, const QString &interface, const QVariantMap &values,
                      const QStringList &invalid, bool initial) {
     if (interface == adapter && values.contains("Powered")) {
+        m_available = true;
         m_power[path] = values.value("Powered").toBool();
     } else if (interface == battery) {
         const int before = m_battery.value(path, -1);
-        int level = values.value("Percentage", before).toInt();
-        if (invalid.contains("Percentage") || level < 0 || level > 100)
+        bool valid = false;
+        int level = values.value("Percentage", before).toInt(&valid);
+        if (!valid || invalid.contains("Percentage") || level < 0 || level > 100)
             level = -1;
         m_battery[path] = level;
         const auto info = m_devices.value(path);
@@ -137,13 +141,24 @@ void Backend::update(const QString &path, const QString &interface, const QVaria
         }
     } else if (interface == device) {
         auto &info = m_devices[path];
-        const bool wasConnected = info.value("Connected").toBool() && !modelFor(info).isEmpty();
-        info.insert(values);
+        // Frequent RSSI and manufacturer data changes must not rebuild the panel.
+        static const QStringList fields{"Name", "Alias", "Modalias", "Connected", "Paired"};
+        const auto previous = info;
+        for (const auto &field : fields)
+            if (values.contains(field))
+                info.insert(field, values.value(field));
         for (const auto &key : invalid)
             info.remove(key);
-        const QString model = modelFor(info);
-        if (model.isEmpty())
+        if (info == previous)
             return;
+        const bool known = !modelFor(previous).isEmpty();
+        const bool wasConnected = previous.value("Connected").toBool() && known;
+        const QString model = modelFor(info);
+        if (model.isEmpty()) {
+            if (known && !initial)
+                emit changed();
+            return;
+        }
         const bool connected = info.value("Connected").toBool();
         if (!initial && connected != wasConnected) {
             emit notify(path, label(info), model, connected ? m_battery.value(path, -1) : -1,
@@ -203,10 +218,20 @@ void Backend::toggleConnection(const QString &path) {
 }
 
 void Backend::settings() {
-    if (!QProcess::startDetached("omarchy", {"shell", "shell", "toggle", "omarchy.bluetooth"})) {
-        m_error = tr("Could not open Bluetooth settings");
+    auto *command = new QProcess(this);
+    auto finish = [this, command](bool success) {
+        command->deleteLater();
+        m_error = success ? QString() : tr("Could not open Bluetooth settings");
         emit changed();
-    }
+    };
+    connect(command, &QProcess::errorOccurred, this, [finish](QProcess::ProcessError error) {
+        if (error == QProcess::FailedToStart)
+            finish(false);
+    });
+    connect(command, &QProcess::finished, this, [finish](int code, QProcess::ExitStatus status) {
+        finish(status == QProcess::NormalExit && code == 0);
+    });
+    command->start("omarchy", {"shell", "shell", "toggle", "omarchy.bluetooth"});
 }
 
 void Backend::preview(const QString &model) {

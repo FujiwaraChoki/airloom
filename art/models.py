@@ -3,17 +3,17 @@ import bpy as b
 import math as m
 import sys
 from pathlib import Path
-from mathutils import Vector
+film = "--film" in sys.argv
 
 b.ops.wm.read_factory_settings(use_empty=True)
 scene = b.context.scene
 scene.render.engine = 'CYCLES'
-scene.cycles.samples = 64
+scene.cycles.samples = 48 if film else 64
 scene.cycles.use_denoising = False
 scene.cycles.max_bounces = 5
 scene.render.film_transparent = True
 scene.render.use_persistent_data = True
-scene.render.resolution_x = scene.render.resolution_y = 256
+scene.render.resolution_x = scene.render.resolution_y = 1024 if film else 256
 scene.render.resolution_percentage = 100
 scene.view_settings.view_transform = 'AgX'
 scene.view_settings.look = 'AgX - Medium High Contrast'
@@ -151,10 +151,23 @@ else:
         pivot.scale.x = s
         pivots.append(pivot)
         earbud(pivot, model=='pro')
-out = Path('build/render')/model
+if film:
+    scene.render.image_settings.compression = 10
+    # Cool rim lighting for the hero shots.
+    light.data.color = (.42,.37,1)
+    light.data.energy = 255
+    cam.data.ortho_scale *= 1.07
+out = Path('build/film' if film else 'build/render')/model
 out.mkdir(exist_ok=True,parents=True)
-for frame in range(0,144,24 if '--sample' in sys.argv else 1):
+for frame in range(0,240 if film else 144,24 if '--sample' in sys.argv else 1):
     for i, obj in enumerate(pivots):
         obj.rotation_euler.z = (.42 if model=='max' else .23) + 2*m.pi*frame/144
+        if film:
+            t = frame/239
+            if model == "max":
+                obj.rotation_euler = (.12*m.cos(4*t), .2*m.sin(5*t)-.07, -1.16+2.25*t)
+            else:
+                obj.rotation_euler = (.28*m.sin(6*t+i), .24*m.cos(5*t+i), -1.32 + 2.05*t + .42*m.sin(t*4))
+                obj.location.z = .13 + (1 if i==0 else -1)*(.28+.11*m.sin(5*t))
     scene.render.filepath = str((out/f'{frame:03}.png').absolute())
     b.ops.render.render(write_still=True)

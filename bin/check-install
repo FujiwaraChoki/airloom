@@ -1,0 +1,19 @@
+#!/bin/bash
+# Test the relocatable install in a staging directory, away from the session.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+stage=$(mktemp -d)
+trap 'rm -rf "$stage"' EXIT
+DESTDIR="$stage" cmake --install build --prefix /usr
+app="$stage/usr/bin/airloom"
+grep -Fxq "project(airloom VERSION $("$app" --version | cut -d" " -f2) LANGUAGES CXX)" CMakeLists.txt
+grep -Fxq 'ExecStart=/usr/bin/airloom --watch' "$stage/usr/share/systemd/user/airloom.service"
+desktop-file-validate "$stage/usr/share/applications/airloom.desktop"
+cmp LICENSE "$stage/usr/share/licenses/airloom/LICENSE"
+cmp share/airloom.lua "$stage/usr/share/airloom/airloom.lua"
+test -s "$stage/usr/share/icons/hicolor/scalable/apps/airloom.svg"
+for model in pods pro max; do
+  env QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software OMARCHY_LOOK_SCREENSHOT="$stage/$model.png" \
+    OMARCHY_LOOK_DELAY_MS=100 timeout 8 "$app" --preview "$model"
+  test -s "$stage/$model.png"
+done

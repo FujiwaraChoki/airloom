@@ -1,0 +1,22 @@
+#!/bin/bash
+# Run from the project root. Pass --encode to reuse the cached Blender and Qt frames.
+set -euo pipefail
+bin/build
+cmake --build build --target airloom_capture airloom_film -j8
+export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software
+mkdir -p build/film
+if [[ "${1:-}" != "--encode" ]]; then
+  for model in pro max; do
+    blender -b -t 8 --factory-startup --python-exit-code 1 -P art/models.py -- "$model" --film "$@"
+  done
+  for shot in connection charge low panel; do
+    QT_SCALE_FACTOR=4 build/airloom_capture "$shot"
+  done
+fi
+python art/score.py
+build/airloom_film 119
+build/airloom_film | ffmpeg -loglevel warning -y -f rawvideo -pixel_format bgra -video_size 1920x1080 -framerate 60 -i - \
+  -i build/film/score.wav -vf 'scale=out_color_matrix=bt709,format=yuv420p' -colorspace bt709 -color_primaries bt709 -color_trc bt709 \
+  -c:v libx264 -crf 16 -preset fast -threads 10 -c:a aac -b:a 256k -movflags +faststart \
+  -metadata title="Airloom — AirPods for Omarchy" -metadata comment="MIT License. Device events and battery readings are simulated." \
+  build/Airloom-Launch.mp4

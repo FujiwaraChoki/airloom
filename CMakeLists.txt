@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(airloom LANGUAGES CXX)
+project(airloom VERSION 0.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -23,6 +23,7 @@ target_link_libraries(airloom_core PUBLIC
 target_compile_options(airloom_core PUBLIC -Wall -Wextra)
 
 add_executable(airloom src/main.cpp src/resources.qrc)
+target_compile_definitions(airloom PRIVATE AIRLOOM_VERSION="${PROJECT_VERSION}")
 target_link_libraries(airloom PRIVATE airloom_core LayerShellQt::Interface)
 
 # The tests load the real Main.qml, so they carry the resources too.
@@ -39,7 +40,14 @@ install(TARGETS airloom RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES share/airloom.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
 install(FILES share/airloom.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
 install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/airloom)
-install(FILES share/airloom.service DESTINATION share/systemd/user)
+# Resolve the service path at install time so --prefix and DESTDIR both work.
+install(CODE "
+  set(AIRLOOM_BINARY \"\${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_BINDIR}/airloom\")
+  configure_file(\"${CMAKE_CURRENT_SOURCE_DIR}/share/airloom.service.in\" \"${CMAKE_CURRENT_BINARY_DIR}/airloom.service\" @ONLY)
+")
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/airloom.service DESTINATION ${CMAKE_INSTALL_DATADIR}/systemd/user)
+install(FILES share/airloom.lua DESTINATION ${CMAKE_INSTALL_DATADIR}/airloom)
+install(FILES CHANGELOG.md DESTINATION ${CMAKE_INSTALL_DOCDIR})
 
 add_executable(bluetooth_tests tests/bluetooth_tests.cpp)
 target_link_libraries(bluetooth_tests PRIVATE airloom_core Qt6::Test)
@@ -48,3 +56,8 @@ set_tests_properties(bluetooth_tests PROPERTIES ENVIRONMENT AIRLOOM_TEST_BUS=1)
 
 add_executable(airloom_demo EXCLUDE_FROM_ALL art/demo.cpp src/resources.qrc)
 target_link_libraries(airloom_demo PRIVATE airloom_core)
+
+foreach(tool capture film)
+  add_executable(airloom_${tool} EXCLUDE_FROM_ALL art/${tool}.cpp src/resources.qrc)
+  target_link_libraries(airloom_${tool} PRIVATE airloom_core)
+endforeach()

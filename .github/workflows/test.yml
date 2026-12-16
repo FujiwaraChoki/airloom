@@ -26,7 +26,7 @@ jobs:
       - name: Install build and test dependencies
         run: |
           pacman -S --noconfirm --needed base-devel cmake dbus qt6-base qt6-declarative qt6-svg \
-            qt6-wayland qt6-imageformats layer-shell-qt inter-font
+            qt6-wayland qt6-imageformats layer-shell-qt inter-font desktop-file-utils
 
       - name: Set up a user and a locale like a desktop's
         # Root can read any file, so tests about unreadable ones need an ordinary user, with a second group for tests that change a file's group; and the container generates no locale.
@@ -43,3 +43,6 @@ jobs:
 
       - name: Test
         run: su tester -c 'LANG=en_US.UTF-8 dbus-run-session -- bin/test'
+
+      - name: Verify staged install
+        run: su tester -c 'LANG=en_US.UTF-8 dbus-run-session -- bin/check-install'

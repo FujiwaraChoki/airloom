@@ -22,7 +22,7 @@ int main(int argc, char *argv[]) {
     }
     QGuiApplication app(argc, argv);
     app.setApplicationName("airloom");
-    app.setApplicationVersion("0.1.0");
+    app.setApplicationVersion(AIRLOOM_VERSION);
 
     // Matches the window to airloom.desktop, so the compositor (Wayland app_id)
     // and the launcher pick up the installed icon. The compiled-in copy covers
@@ -49,6 +49,10 @@ int main(int argc, char *argv[]) {
     if (!parser.positionalArguments().isEmpty() ||
         (parser.isSet("preview") && (watch || !QStringList{"pods", "pro", "max"}.contains(demo))))
         parser.showHelp(1);
+    if (app.platformName() != "wayland" && app.platformName() != "offscreen") {
+        qCritical() << "Airloom requires Wayland with layer shell. Try QT_QPA_PLATFORM=wayland.";
+        return 1;
+    }
     const bool panel = !watch && demo.isEmpty();
     app.setQuitOnLastWindowClosed(panel);
     if (watch && !QDBusConnection::sessionBus().registerService("org.omarchy.Airloom")) {

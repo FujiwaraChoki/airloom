@@ -195,6 +195,22 @@ private slots:
         QCOMPARE(events.size(),2);
     }
 
+    void filtersBackgroundTrafficAndClearsRenamedDevices() {
+        Backend backend;
+        const QString device = "org.bluez.Device1";
+        backend.update("a",device,{{"Alias","AirPods"},{"Paired",true}});
+        QSignalSpy updates(&backend, &Backend::changed);
+        backend.update("a",device,{{"RSSI",-42}});
+        QCOMPARE(updates.size(),0);
+        backend.update("a","org.bluez.Battery1",{{"Percentage","invalid"}});
+        backend.update("a",device,{{"Connected",true}});
+        QCOMPARE(backend.devices().first().toMap()["level"].toInt(),-1);
+        updates.clear();
+        backend.update("a",device,{{"Alias","Other"}});
+        QCOMPARE(updates.size(),1);
+        QVERIFY(backend.devices().isEmpty());
+    }
+
     void themeFallsBack() {
         QTemporaryDir dir;
         Theme theme(dir.path());
