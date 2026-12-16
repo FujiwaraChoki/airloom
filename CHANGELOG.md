@@ -1,3 +1,16 @@
+# Airloom 0.2.0
+
+16 December 2026 · Connection management for Omarchy
+
+- Find, pair, trust and connect AirPods from the Airloom panel. Remove a saved pairing with confirmation.
+- Pick one pair for optional reconnection at login, on wake and after link timeouts.
+- Switch playback to newly connected AirPods by default. Restore the previous output on disconnect when available. Choose manual switching in the panel.
+- Open the background service's panel from the launcher. Closing it keeps the service running.
+
+Playback uses PipeWire, WirePlumber and the PulseAudio interface provided by pipewire-pulse and libpulse. Restart the user service after upgrading.
+
+Tested on Hyprland with a simulated BlueZ controller and an isolated PipeWire session. A physical Bluetooth controller was unavailable for headset testing. The launch film uses simulated events and battery readings.
+
 # Airloom 0.1.0
 
 16 December 2026 · First release for Omarchy on Hyprland

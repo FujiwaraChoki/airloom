@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(airloom VERSION 0.1.0 LANGUAGES CXX)
+project(airloom VERSION 0.2.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -49,10 +49,10 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/airloom.service DESTINATION ${CMAKE_IN
 install(FILES share/airloom.lua DESTINATION ${CMAKE_INSTALL_DATADIR}/airloom)
 install(FILES CHANGELOG.md DESTINATION ${CMAKE_INSTALL_DOCDIR})
 
-add_executable(bluetooth_tests tests/bluetooth_tests.cpp)
+add_executable(bluetooth_tests tests/bluetooth_tests.cpp src/resources.qrc)
 target_link_libraries(bluetooth_tests PRIVATE airloom_core Qt6::Test)
 add_test(NAME bluetooth_tests COMMAND dbus-run-session -- $<TARGET_FILE:bluetooth_tests>)
-set_tests_properties(bluetooth_tests PROPERTIES ENVIRONMENT AIRLOOM_TEST_BUS=1)
+set_tests_properties(bluetooth_tests PROPERTIES ENVIRONMENT "AIRLOOM_TEST_BUS=1;QT_QPA_PLATFORM=offscreen;QT_QUICK_BACKEND=software")
 
 add_executable(airloom_demo EXCLUDE_FROM_ALL art/demo.cpp src/resources.qrc)
 target_link_libraries(airloom_demo PRIVATE airloom_core)
@@ -61,3 +61,8 @@ foreach(tool capture film)
   add_executable(airloom_${tool} EXCLUDE_FROM_ALL art/${tool}.cpp src/resources.qrc)
   target_link_libraries(airloom_${tool} PRIVATE airloom_core)
 endforeach()
+
+add_executable(audio_tests tests/audio_tests.cpp)
+target_link_libraries(audio_tests PRIVATE airloom_core Qt6::Test)
+add_test(NAME audio_tests COMMAND audio_tests)
+set_tests_properties(airloom_tests bluetooth_tests audio_tests PROPERTIES TIMEOUT 35)

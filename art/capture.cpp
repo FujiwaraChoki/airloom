@@ -45,8 +45,8 @@ int main(int argc, char **argv) {
         config.close();
         Theme theme(temp.path());
         Backend backend;
-        backend.update("adapter", "org.bluez.Adapter1", {{"Powered", true}});
-        backend.update("a", "org.bluez.Device1", {{"Name", "AirPods"}, {"Paired", true}});
+        backend.update("/org/bluez/hci0", "org.bluez.Adapter1", {{"Powered", true}});
+        backend.update("/org/bluez/hci0/dev_AA_BB_CC_DD_EE_FF", "org.bluez.Device1", {{"Name", "AirPods"}, {"Paired", true}});
         QQmlApplicationEngine engine;
         engine.rootContext()->setContextProperty("theme", &theme);
         engine.rootContext()->setContextProperty("translator", &translator);
@@ -63,8 +63,8 @@ int main(int argc, char **argv) {
         const auto start = clock.time;
         for (int i = 0; i < (panel ? 2 : 240); ++i) {
             if (panel && i == 1) {
-                backend.update("a", "org.bluez.Device1", {{"Connected", true}});
-                backend.update("a", "org.bluez.Battery1", {{"Percentage", quint8(78)}});
+                backend.update("/org/bluez/hci0/dev_AA_BB_CC_DD_EE_FF", "org.bluez.Device1", {{"Connected", true}});
+                backend.update("/org/bluez/hci0/dev_AA_BB_CC_DD_EE_FF", "org.bluez.Battery1", {{"Percentage", quint8(78)}});
             }
             clock.time = start + (panel ? i * 500 : i * 1000 / 60);
             clock.advance();

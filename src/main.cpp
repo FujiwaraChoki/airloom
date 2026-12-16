@@ -12,6 +12,9 @@
 #include <QUrl>
 
 #include "backend.h"
+#include "launcher.h"
+#include <QStandardPaths>
+#include <QDBusReply>
 #include "theme.h"
 #include "translator.h"
 
@@ -38,7 +41,7 @@ int main(int argc, char *argv[]) {
     app.installTranslator(&translator);
 
     QCommandLineParser parser;
-    parser.setApplicationDescription("AirPods notifications for Omarchy");
+    parser.setApplicationDescription("AirPods connection manager for Omarchy");
     parser.addHelpOption();
     parser.addVersionOption();
     parser.addOption({"watch", "Listen for Bluetooth events without opening the panel."});
@@ -55,7 +58,18 @@ int main(int argc, char *argv[]) {
     }
     const bool panel = !watch && demo.isEmpty();
     app.setQuitOnLastWindowClosed(panel);
-    if (watch && !QDBusConnection::sessionBus().registerService("org.omarchy.Airloom")) {
+    const bool live = demo.isEmpty() && !qEnvironmentVariableIsSet("OMARCHY_LOOK_SCREENSHOT");
+    auto session = QDBusConnection::sessionBus();
+    Launcher launcher;
+    if (live && panel) {
+        auto show = QDBusMessage::createMethodCall("org.omarchy.Airloom", "/org/omarchy/Airloom",
+                                                   "org.omarchy.Airloom", "Show");
+        show.setAutoStartService(false);
+        if (session.call(show, QDBus::Block, 2500).type() == QDBusMessage::ReplyMessage)
+            return 0;
+    }
+    if (live && (!session.registerObject("/org/omarchy/Airloom", &launcher, QDBusConnection::ExportAllSlots) ||
+                 !session.registerService("org.omarchy.Airloom"))) {
         qWarning() << "Cannot register Airloom on the session bus. Is it already running?";
         return 1;
     }
@@ -88,7 +102,18 @@ int main(int argc, char *argv[]) {
         surface->setExclusiveZone(0);
         surface->setWantsToBeOnActiveScreen(true);
     }
-    if (watch)
+    QQuickWindow *mainWindow = panel ? qobject_cast<QQuickWindow *>(engine.rootObjects().first()) : nullptr;
+    QObject::connect(&launcher, &Launcher::requested, &engine, [&] {
+        if (!mainWindow) {
+            engine.load(QUrl("qrc:/Main.qml"));
+            if (engine.rootObjects().size() < 2)
+                return;
+            mainWindow = qobject_cast<QQuickWindow *>(engine.rootObjects().last());
+        }
+        mainWindow->show();
+        mainWindow->requestActivate();
+    });
+    if (live)
         QObject::connect(&backend, &Backend::notify, &backend, &Backend::previewRequested);
     if (!demo.isEmpty()) {
         QObject::connect(banner, &QWindow::visibleChanged, &app, [](bool visible) {
@@ -97,6 +122,8 @@ int main(int argc, char *argv[]) {
         });
         backend.preview(demo);
     } else if (!qEnvironmentVariableIsSet("OMARCHY_LOOK_SCREENSHOT")) {
+        backend.enableManagement(QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation) +
+                                 "/settings.ini");
         backend.listen();
     }
 

@@ -1,5 +1,5 @@
 [Unit]
-Description=Airloom AirPods connection notifications
+Description=Airloom AirPods connection manager
 PartOf=graphical-session.target
 After=graphical-session-pre.target
 

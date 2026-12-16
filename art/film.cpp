@@ -196,7 +196,7 @@ QImage compose(int frame) {
         line(p, "in one click.", 116, 133, 615, blue, out((t - .15) / .83));
         const double move = ease((t - .9) / .96);
         p.save();
-        p.translate(x + 287 - 421 * (1 - move), y - 137 + 286 * (1 - move));
+        p.translate(x + 302 - 421 * (1 - move), y - 99 + 286 * (1 - move));
         p.setOpacity((1 - exit) * ease((t - .71) / .33) * (1 - ease((t - 2.16) / .55)));
         if (t > 2) {
             p.setPen(QPen(ink("#c3aaff", 1 - click), 5));

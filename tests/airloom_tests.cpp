@@ -182,7 +182,7 @@ private slots:
         QSignalSpy events(&backend, &Backend::notify);
         const QString device = "org.bluez.Device1";
         backend.update("a",device,{{"Name","Speaker"},{"Connected",true}});
-        backend.update("b",device,{{"Name","AirPods Max"},{"Connected",true}});
+        backend.update("b",device,{{"Name","AirPods Max"},{"Paired",true},{"Connected",true}});
         backend.update("b",device,{{"Connected",true}});
         backend.update("b",device,{{"Alias","Studio"}});
         QCOMPARE(events.size(),1);
@@ -427,6 +427,9 @@ private slots:
         QCOMPARE(engine.rootObjects().size(),2);
         auto *banner = qobject_cast<QQuickWindow *>(engine.rootObjects().last());
         QVERIFY(banner);
+        QTest::keyClick(window, Qt::Key_P);
+        QTRY_VERIFY(window->property("previews").toBool());
+        QTest::qWait(80);
         QTest::keyClick(window, Qt::Key_Space);
         QTRY_VERIFY(banner->isVisible());
         QCOMPARE(banner->property("model").toString(),"pro");
